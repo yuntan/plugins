@@ -1,0 +1,27 @@
+{
+  "description": "Sync the active Neovim buffer into each turn (UserPromptSubmit) and refresh/jump to edited files in Neovim after Write|Edit (PostToolUse). Both are no-ops unless the session is connected via the nvim command.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "IN=$(cat); SID=$(printf '%s' \"$IN\" | jq -r '.session_id // empty'); [ -n \"$SID\" ] || exit 0; SOCK=$(cat \"$HOME/.claude/nvim-sockets/$SID\" 2>/dev/null); [ -n \"$SOCK\" ] || exit 0; nvim --server \"$SOCK\" --remote-expr \"1\" >/dev/null 2>&1 || exit 0; FILE=$(nvim --server \"$SOCK\" --remote-expr \"expand('%:p')\" 2>/dev/null); LINE=$(nvim --server \"$SOCK\" --remote-expr \"line('.')\" 2>/dev/null); VLINE=$(nvim --server \"$SOCK\" --remote-expr \"line('v')\" 2>/dev/null); MODE=$(nvim --server \"$SOCK\" --remote-expr \"mode()\" 2>/dev/null); jq -nc --arg f \"$FILE\" --arg l \"$LINE\" --arg v \"$VLINE\" --arg m \"$MODE\" '(($l|tonumber?)//0) as $cur | (($v|tonumber?)//0) as $vis | (if $cur==$vis then \"line: \\($cur)\" else \"lines: \\([$cur,$vis]|min)-\\([$cur,$vis]|max) (selected)\" end) as $loc | {hookSpecificOutput:{hookEventName:\"UserPromptSubmit\",additionalContext:(\"nvim active buffer — file: \\($f), \\($loc), mode: \\($m)\")}}'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "IN=$(cat); SID=$(printf '%s' \"$IN\" | jq -r '.session_id // empty'); [ -n \"$SID\" ] || exit 0; SOCK=$(cat \"$HOME/.claude/nvim-sockets/$SID\" 2>/dev/null); [ -n \"$SOCK\" ] || exit 0; nvim --server \"$SOCK\" --remote-expr \"1\" >/dev/null 2>&1 || exit 0; F=$(printf '%s' \"$IN\" | jq -r '.tool_input.file_path // .tool_response.filePath // empty'); [ -n \"$F\" ] && nvim --server \"$SOCK\" --remote \"$F\" 2>/dev/null; nvim --server \"$SOCK\" --remote-send ':checktime<CR>' 2>/dev/null; NS=$(printf '%s' \"$IN\" | jq -r '.tool_input.new_string // empty' | grep -m1 '.'); if [ -n \"$NS\" ] && [ -n \"$F\" ]; then LN=$(grep -nF -- \"$NS\" \"$F\" 2>/dev/null | head -1 | cut -d: -f1); [ -n \"$LN\" ] && nvim --server \"$SOCK\" --remote-send \":${LN}<CR>zz\" 2>/dev/null; fi; exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}

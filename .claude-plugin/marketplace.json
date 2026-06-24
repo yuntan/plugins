@@ -1,0 +1,14 @@
+{
+  "name": "yuntan-plugins",
+  "owner": {
+    "name": "yuntan",
+    "url": "https://github.com/yuntan"
+  },
+  "plugins": [
+    {
+      "name": "neovim",
+      "source": "./neovim",
+      "description": "Connect Claude Code sessions to a running Neovim instance via --listen sockets for buffer sync, cursor tracking, and edit-location jumping."
+    }
+  ]
+}

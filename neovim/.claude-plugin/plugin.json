@@ -1,0 +1,12 @@
+{
+  "name": "neovim",
+  "version": "0.1.0",
+  "description": "Connect Claude Code sessions to a running Neovim instance via --listen sockets for buffer sync, cursor tracking, and edit-location jumping.",
+  "author": {
+    "name": "yuntan",
+    "url": "https://github.com/yuntan"
+  },
+  "repository": "https://github.com/yuntan/plugins",
+  "license": "MIT",
+  "keywords": ["neovim", "nvim", "editor", "integration"]
+}
